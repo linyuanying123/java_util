@@ -10,11 +10,8 @@ import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.Collections;
+import java.util.*;
+import java.util.Arrays;
 
 /**
  * Excel和CSV文件数据导入工具类
@@ -80,34 +77,48 @@ public class FileDataImporter {
             String[] headers = reader.readNext();
             
             // TODO: 实现表创建逻辑
-            createTableIfNotExists(tableName, List.of(headers));
+            createTableIfNotExists(tableName, Arrays.asList(headers));
             
             // 读取数据行
             String[] nextLine;
             while ((nextLine = reader.readNext()) != null) {
                 // TODO: 实现数据插入逻辑
-                insertData(tableName, List.of(headers), List.of((Object[])nextLine));
+                insertData(tableName, Arrays.asList(headers), Arrays.asList((Object[])nextLine));
             }
         }
     }
     
-    // 数据库配置
+    // 数据库配置(请根据实际MySQL配置修改)
     private static String dbUrl = "jdbc:mysql://localhost:3306/";
-    private static String dbUser = "root";
-    private static String dbPassword = "password";
+    private static String dbUser = "";
+    private static String dbPassword = "";
     private static String dbName = "data_import_db";
+
+    /**
+     * 设置数据库连接配置
+     * @param url 数据库URL
+     * @param user 用户名
+     * @param password 密码
+     * @param name 数据库名
+     */
+    public static void setDbConfig(String url, String user, String password, String name) {
+        dbUrl = url;
+        dbUser = user;
+        dbPassword = password;
+        dbName = name;
+    }
     
     // 内存存储结构
     private static final Map<String, List<List<Object>>> tables = new HashMap<>();
     private static final Map<String, List<String>> tableSchemas = new HashMap<>();
     
     // 初始化数据库连接
-    private static Connection getConnection() throws SQLException {
+    public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(dbUrl + dbName, dbUser, dbPassword);
     }
     
     // 创建数据库
-    private static void createDatabase() {
+    public static void createDatabase() {
         try (Connection conn = DriverManager.getConnection(dbUrl, dbUser, dbPassword);
              Statement stmt = conn.createStatement()) {
             stmt.execute("CREATE DATABASE IF NOT EXISTS " + dbName);
